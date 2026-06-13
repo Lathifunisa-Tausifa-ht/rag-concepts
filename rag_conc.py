@@ -52,5 +52,35 @@ print("\n\n Retrieved Data is : ",retrieved)
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_google_genai import ChatGoogleGenerativeAI
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 
+
+llm = ChatGoogleGenerativeAI(model="gemini-3.1-flash-lite" , api_key=os.getenv("GOOGLE_GEMINI_API_KEY"))
+
+SYS_PROMPT = """
+Answer the quesitons asked with the following context:
+{ctxt}
+"""
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system",SYS_PROMPT),
+    ("human","{question}")
+])
+
+chain = prompt | llm | StrOutputParser()
+
+def ask_question(quest_txt):
+    docs = retriever.invoke(quest_txt)
+    context = "\n--\n".join(d.page_content for d in docs)
+    # print("\n\n context : ", context)
+    return chain.invoke({"ctxt" : context, "question" : quest_txt})
+
+
+print("==================READY FOR QUESTION====================")
+
+
+resp = ask_question("What is the total income for Reliance Industries Ltd?")
+print(resp)
